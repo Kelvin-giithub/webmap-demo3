@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Field Web Mapping System</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <style>
+        #map {
+            height: 500px;
+        }
+
+        body {
+            font-family: Arial;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>My Field Mapping System</h2>
+<p>Click on the map to add a site + photo</p>
+
+<div id="map"></div>
+
+<input type="file" id="imageInput" accept="image/*" style="margin-top:10px;">
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+let selectedImage = null;
+
+// 1. Get image from user
+document.getElementById("imageInput").addEventListener("change", function(e){
+    selectedImage = URL.createObjectURL(e.target.files[0]);
+});
+
+// 2. Get current location
+navigator.geolocation.getCurrentPosition(function(position){
+
+    let lat = position.coords.latitude;
+    let lng = position.coords.longitude;
+
+    // 3. Create map at user location
+    let map = L.map('map').setView([lat, lng], 15);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    // 4. Marker for current location
+    L.marker([lat, lng]).addTo(map)
+    .bindPopup("You are here");
+
+    // 5. Click on map to add new field point
+    map.on('click', function(e){
+
+        let clickedLat = e.latlng.lat;
+        let clickedLng = e.latlng.lng;
+
+        let imgTag = selectedImage 
+            ? `<img src="${selectedImage}" width="200">`
+            : "No image selected";
+
+        L.marker([clickedLat, clickedLng]).addTo(map)
+        .bindPopup(`
+            <b>New Field Site</b><br>
+            ${imgTag}<br><br>
+            Lat: ${clickedLat.toFixed(5)}<br>
+            Lng: ${clickedLng.toFixed(5)}<br><br>
+            <a href="https://www.google.com/maps?q=${clickedLat},${clickedLng}" target="_blank">
+                Open in Google Maps
+            </a>
+        `);
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>
